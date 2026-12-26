@@ -14,6 +14,8 @@ The game is developed using the limitations provided by NESDev Compo 2026 itch.i
 
 The mapper used will be ANROM and will start using the scrolling_8way example provided on NesFab github (https://github.com/pubby/nesfab/tree/master/examples/scrolling_8_way).
 
+For now the game has not yet a story or precise rules. We want only to have an RPG with scrolling in 8 directions, top down view and turn based combat. The rest will be decided later.
+
 The credits for all the tools and other stuff used for the project will be provided in a dedicated file.
 
 ## First phase - 8WayScrolling Example from NesFab github
