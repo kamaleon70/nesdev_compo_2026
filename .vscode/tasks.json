@@ -1,0 +1,53 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "NESFab: Compile",
+            "type": "process",
+            "command": "${env:HOME}/bin/nesfab",
+            "windows": {
+                "command": "../Utilities/nesfab-1.8/nesfab.exe"
+            },
+            "args": [
+                "--ram-info",
+                "scrolling_8_way.cfg"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "clear": true
+            }
+        },
+        {
+            "label": "NESFab: Build",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "NESFab: Compile"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "NESFab: Run",
+            "type": "process",
+            "command": "${env:HOME}/bin/fceux",
+            "windows": {
+                "command": "../Utilities/Mesen/Mesen.exe"
+            },
+            "args": [
+                "scrolling_8_way.nes"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "NESFab: Build",
+            "problemMatcher": []
+        }
+    ]
+}

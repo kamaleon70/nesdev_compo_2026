@@ -15,3 +15,7 @@ The game is developed using the limitations provided by NESDev Compo 2026 itch.i
 The mapper used will be ANROM and will start using the scrolling_8way example provided on NesFab github (https://github.com/pubby/nesfab/tree/master/examples/scrolling_8_way).
 
 The credits for all the tools and other stuff used for the project will be provided in a dedicated file.
+
+## First phase - 8WayScrolling Example from NesFab github
+
+I have for now just added the original 8way scrolling file (https://github.com/pubby/nesfab/tree/master/examples/scrolling_8_way) from NesFab github project. Also added a task.json to quickly compile and run on mesen (the folders used for Mesen and compile are specific to my environment). As said this will be the base of all the next steps to develop the RPG game for the NESDev Compo 2026.
