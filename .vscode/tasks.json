@@ -10,7 +10,7 @@
             },
             "args": [
                 "--ram-info",
-                "scrolling_8_way.cfg"
+                "nesdev_compo_2026.cfg"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
@@ -41,7 +41,7 @@
                 "command": "../Utilities/Mesen/Mesen.exe"
             },
             "args": [
-                "scrolling_8_way.nes"
+                "nesdev_compo_2026.nes"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"

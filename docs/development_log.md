@@ -21,3 +21,7 @@ The credits for all the tools and other stuff used for the project will be provi
 ## First phase - 8WayScrolling Example from NesFab github
 
 I have for now just added the original 8way scrolling file (https://github.com/pubby/nesfab/tree/master/examples/scrolling_8_way) from NesFab github project. Also added a task.json to quickly compile and run on mesen (the folders used for Mesen and compile are specific to my environment). As said this will be the base of all the next steps to develop the RPG game for the NESDev Compo 2026.
+
+### Changed the mapfab project with placeholders
+
+First background graphics created by the pixel art designer
