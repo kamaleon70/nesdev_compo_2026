@@ -44,6 +44,10 @@ fn load_level(CCC/levels level)
     ppu_reset_addr($0000)
     ppu_upload_pbz(read CCC/pbz(level), 0)
 
+    // Load sprite chr data
+    ppu_reset_addr($1000)
+    ppu_upload_pbz(@chr_sprites, 0)    
+
     // Palette:
     load_palette(read CCC/palettes(level))
     ppu_upload_palette()

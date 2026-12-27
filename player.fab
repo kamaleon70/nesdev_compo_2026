@@ -1,0 +1,117 @@
+ct Int PLAYER_NOT_MOVING = 0
+ct Int PLAYER_MOVING = 1
+
+ct Int PLAYER_SPEED = 4
+
+// All the player metasprites definitions
+// This player is only a placeholder for now
+data /sprites
+    [] player_frame_0
+        (make_metasprite(0, Ms{}(
+            Ms(-8, -8, $00, 0),
+            Ms( 0, -8, $01, 0),
+            Ms(-8,  0, $10, 0),
+            Ms( 0,  0, $11, 0))))
+
+    [] player_frame_1
+        (make_metasprite(0, Ms{}(
+            Ms(-8, -8, $02, 0),
+            Ms( 0, -8, $03, 0),
+            Ms(-8,  0, $12, 0),
+            Ms( 0,  0, $13, 0))))
+
+    [] player_frame_2
+        (make_metasprite(0, Ms{}(
+            Ms(-8, -8, $04, 0),
+            Ms( 0, -8, $05, 0),
+            Ms(-8,  0, $14, 0),
+            Ms( 0,  0, $15, 0))))
+
+// This is the part handling the animation of the player
+// Also this should be modified in the future
+
+ct CCC/sprites[] player_walk = CCC/sprites[](
+    @player_frame_0,
+    @player_frame_1,
+    @player_frame_2)
+
+// Player variables
+// The player is set at the center of the screen for now
+vars /player
+    U player_x = 128
+    U player_y = STATUS_HEIGHT + (VIEW_HEIGHT >> 1)
+
+    U player_attribute = 0
+    U player_moving = PLAYER_NOT_MOVING
+
+// Animation variables indicating the current frame and the
+// timer to handle correctly the animation
+vars /playeranim
+    U player_anim_frame = 0
+    U player_anim_timer = 0
+
+// Update the walking animation
+fn update_player_animation()
+    if player_moving == PLAYER_NOT_MOVING
+        player_anim_frame = 0
+        player_anim_timer = 0
+        return
+
+    player_anim_timer += 1
+
+    // The animation is updated every 8 frames
+    if player_anim_timer >= 8
+        player_anim_timer = 0
+        player_anim_frame += 1
+
+        if player_anim_frame >= 3
+            player_anim_frame = 0
+
+// Update player movement and draw the metasprite
+fn update_player() U
+    SS old_camera_x = camera_x_world
+    SS old_camera_y = camera_y_world
+
+    player_moving = PLAYER_NOT_MOVING
+
+    // Player moving in horizontal direction
+    if pads[0].held & BUTTON_LEFT
+        player_attribute = ATTR_H_FLIP
+        move_camera_x(-PLAYER_SPEED)
+
+    else if pads[0].held & BUTTON_RIGHT
+        player_attribute = 0
+        move_camera_x(PLAYER_SPEED)
+
+    // Player moving in vertical direction
+    // only flips when moving left/right
+    if pads[0].held & BUTTON_UP
+        move_camera_y(-PLAYER_SPEED)
+
+    else if pads[0].held & BUTTON_DOWN
+        move_camera_y(PLAYER_SPEED)
+
+    // If camera moved, the animation is activated
+    // This is used because just pressing the button will
+    // not guarantee that the player animation should be used
+    // for example I can be pressing left button but the limit
+    // of the screen has already been reached
+    if camera_x_world != old_camera_x || camera_y_world != old_camera_y
+        player_moving = PLAYER_MOVING
+
+    // This function updates the player animation
+    update_player_animation()
+
+    // Starts from 4 because of the sprite 0 used
+    // for the scroll
+    U i = 4
+
+    // The player metesprite is drawn on the screen
+    // is the first sprite (uses 4 sprite tiles)
+    i = push_oam_metasprite_a(i,
+        player_x,
+        player_y - 1,
+        player_walk[player_anim_frame],
+        player_attribute)
+
+    return i

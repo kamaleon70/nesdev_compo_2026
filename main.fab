@@ -59,22 +59,11 @@ fn move_camera_y(S amount)
         if (camera_y_screen += amount) || camera_y_screen >= 240
             camera_y_screen -= 240
 
-fn update_player()
-    // Move the camera based on button presses:
-    ct Int SPEED = 4
-    if pads[0].held & BUTTON_LEFT
-        move_camera_x(-SPEED)
-    if pads[0].held & BUTTON_RIGHT
-        move_camera_x(SPEED)
-    if pads[0].held & BUTTON_UP
-        move_camera_y(-SPEED)
-    if pads[0].held & BUTTON_DOWN
-        move_camera_y(SPEED)
-
 // Sets the OAM buffer in RAM (but doesn't upload to PPU):
-fn update_sprites()
-    // This example uses no sprites, so we'll just clear them:
-    hide_oam(0)
+fn update_sprites(U i)
+    // Added the parameter i because it will hide only the sprites
+    // not actually used
+    hide_oam(i)
 
 nmi game_nmi()
     // Upload the scroll updates to the first nametable:
@@ -91,7 +80,9 @@ nmi game_nmi()
     // the scrolling nametable:
     ppu_reset_scroll(0, 0) // The status bar's scroll position.
     state(ANROM_NT)
-    {PPUCTRL}(PPUCTRL_NMI_ON)
+    //{PPUCTRL}(PPUCTRL_NMI_ON)
+    // Use the second chr for the sprites
+    {PPUCTRL}(PPUCTRL_NMI_ON | PPUCTRL_SPR_PT_1000)
     {PPUMASK}(PPUMASK_ON | PPUMASK_NO_CLIP)
     while {PPUSTATUS}() & PPUSTATUS_SPR_0    // Wait for the frame to start.
     while !({PPUSTATUS}() & PPUSTATUS_SPR_0) // Wait for the sprite0 hit.
@@ -121,7 +112,6 @@ mode main()
     while true
         nmi
         update_pads()
-        update_player()
-        update_sprites()
+        update_sprites(update_player())
         update_scroll()
 
