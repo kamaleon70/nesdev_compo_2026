@@ -3,6 +3,18 @@ ct Int PLAYER_MOVING = 1
 
 ct Int PLAYER_SPEED = 4
 
+// Extracted from platformer/main.fab: - with some modifications
+ct Int pw = 15
+ct Int ph = 7
+ct Int rw = pw - 1
+ct Int rh = ph - 1
+ct Int HITBOX_Y_OFFSET = 8
+
+
+// Dead-zone window margins
+ct Int WINDOW_X = 112
+ct Int WINDOW_Y = 88
+
 // All the player metasprites definitions
 // This player is only a placeholder for now
 data /sprites
@@ -38,8 +50,8 @@ ct CCC/sprites[] player_walk = CCC/sprites[](
 // Player variables
 // The player is set at the center of the screen for now
 vars /player
-    U player_x = 128
-    U player_y = STATUS_HEIGHT + (VIEW_HEIGHT >> 1)
+    UU player_x = 128
+    UU player_y = STATUS_HEIGHT + (VIEW_HEIGHT >> 1)
 
     U player_attribute = 0
     U player_moving = PLAYER_NOT_MOVING
@@ -69,49 +81,68 @@ fn update_player_animation()
 
 // Update player movement and draw the metasprite
 fn update_player() U
-    SS old_camera_x = camera_x_world
-    SS old_camera_y = camera_y_world
+    UU old_x = player_x
+    UU old_y = player_y
 
     player_moving = PLAYER_NOT_MOVING
 
     // Player moving in horizontal direction
     if pads[0].held & BUTTON_LEFT
-        player_attribute = ATTR_H_FLIP
-        move_camera_x(-PLAYER_SPEED)
+        if player_x >= PLAYER_SPEED && collision_at(player_x - PLAYER_SPEED, player_y + HITBOX_Y_OFFSET) != COLLISION_BLOCK && collision_at(player_x - PLAYER_SPEED, player_y + HITBOX_Y_OFFSET + rh) != COLLISION_BLOCK
+            player_x -= PLAYER_SPEED
+            player_attribute = ATTR_H_FLIP
 
     else if pads[0].held & BUTTON_RIGHT
-        player_attribute = 0
-        move_camera_x(PLAYER_SPEED)
+        if collision_at(player_x + rw + PLAYER_SPEED, player_y + HITBOX_Y_OFFSET) != COLLISION_BLOCK && collision_at(player_x + rw + PLAYER_SPEED, player_y + HITBOX_Y_OFFSET + rh) != COLLISION_BLOCK
+            player_x += PLAYER_SPEED
+            player_attribute = 0
 
     // Player moving in vertical direction
-    // only flips when moving left/right
     if pads[0].held & BUTTON_UP
-        move_camera_y(-PLAYER_SPEED)
+        if player_y >= PLAYER_SPEED && collision_at(player_x, player_y + HITBOX_Y_OFFSET - PLAYER_SPEED) != COLLISION_BLOCK && collision_at(player_x + rw, player_y + HITBOX_Y_OFFSET - PLAYER_SPEED) != COLLISION_BLOCK
+            player_y -= PLAYER_SPEED
 
     else if pads[0].held & BUTTON_DOWN
-        move_camera_y(PLAYER_SPEED)
+        if collision_at(player_x, player_y + HITBOX_Y_OFFSET + rh + PLAYER_SPEED) != COLLISION_BLOCK && collision_at(player_x + rw, player_y + HITBOX_Y_OFFSET + rh + PLAYER_SPEED) != COLLISION_BLOCK
+            player_y += PLAYER_SPEED
 
-    // If camera moved, the animation is activated
-    // This is used because just pressing the button will
-    // not guarantee that the player animation should be used
-    // for example I can be pressing left button but the limit
-    // of the screen has already been reached
-    if camera_x_world != old_camera_x || camera_y_world != old_camera_y
+
+    // Animate if the player moved in world space (even when inside the dead zone)
+    if player_x != old_x || player_y != old_y
         player_moving = PLAYER_MOVING
 
-    // This function updates the player animation
     update_player_animation()
 
-    // Starts from 4 because of the sprite 0 used
-    // for the scroll
-    U i = 4
+    // Dead-zone camera tracking (extracted from platformer/main.fab)
+    SS center_x = SS(player_x) + (pw >> 1)
+    SS center_y = SS(player_y) + (ph >> 1)
 
-    // The player metesprite is drawn on the screen
-    // is the first sprite (uses 4 sprite tiles)
+    SS target_cam_x = camera_x_world
+    SS target_cam_y = camera_y_world
+
+    if center_x - target_cam_x < WINDOW_X
+        target_cam_x = center_x - WINDOW_X
+    else if center_x - target_cam_x > 256 - WINDOW_X
+        target_cam_x = center_x - (256 - WINDOW_X)
+
+    if center_y - target_cam_y < WINDOW_Y
+        target_cam_y = center_y - WINDOW_Y
+    else if center_y - target_cam_y > VIEW_HEIGHT - WINDOW_Y
+        target_cam_y = center_y - (VIEW_HEIGHT - WINDOW_Y)
+
+    // Move the camera only when the player pushes past the dead-zone borders
+    if target_cam_x != camera_x_world
+        move_camera_x(S(target_cam_x - camera_x_world))
+    if target_cam_y != camera_y_world
+        move_camera_y(S(target_cam_y - camera_y_world))
+
+    // Draw the metasprite in screen space
+    U i = 4
     i = push_oam_metasprite_a(i,
-        player_x,
-        player_y - 1,
+        SS(player_x) - camera_x_world + 8,
+        SS(player_y) - camera_y_world + STATUS_HEIGHT + 7,
         player_walk[player_anim_frame],
         player_attribute)
 
     return i
+

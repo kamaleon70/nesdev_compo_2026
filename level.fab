@@ -7,6 +7,10 @@
 // Load the .mapfab file, calling the macros for each definition.
 mapfab(raw, "project.mapfab", "chr", "palette", "metatiles", "level")
 
+// Tile collision values:
+ct U COLLISION_OPEN = 0
+ct U COLLISION_BLOCK = 1
+
 vars /metatiles
     // Pointers to our metatile data.
     // (This is more useful if we have multiple metatile sets.)
@@ -75,3 +79,21 @@ fn load_level(CCC/levels level)
         ppu_upload_scroll()
 
     {PPUCTRL}(0) // Reset this, in case PPUCTRL_VRAM_32_DOWN was set.
+
+// Returns the collision at a pixel position:
+fn collision_at(UU pixel_x, UU pixel_y) U
+    UU tx = pixel_x >> 4
+    UU ty = pixel_y >> 4
+    if tx >= UU(current_level_width) || ty >= UU(current_level_height)
+        return COLLISION_BLOCK
+    U tile = (current_level + ty * UU(current_level_width))[U(tx)]
+    return mt_ca[tile] >> 2
+
+// Returns the tile at a pixel position:
+fn tile_at(UU pixel_x, UU pixel_y) U
+    UU tx = pixel_x >> 4
+    UU ty = pixel_y >> 4
+    if tx >= UU(current_level_width) || ty >= UU(current_level_height)
+        return 1
+    return (current_level + ty * UU(current_level_width))[U(tx)]
+
