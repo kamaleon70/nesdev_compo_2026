@@ -1,7 +1,7 @@
 ct Int PLAYER_NOT_MOVING = 0
 ct Int PLAYER_MOVING = 1
 
-ct Int PLAYER_SPEED = 4
+ct Int PLAYER_SPEED = 1
 
 // Extracted from platformer/main.fab: - with some modifications
 ct Int pw = 15
