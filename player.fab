@@ -27,25 +27,30 @@ data /sprites
 
     [] player_frame_1
         (make_metasprite(0, Ms{}(
-            Ms(-8, -8, $02, 0),
-            Ms( 0, -8, $03, 0),
-            Ms(-8,  0, $12, 0),
-            Ms( 0,  0, $13, 0))))
+            Ms(-8, -8, $00, 0),
+            Ms( 0, -8, $01, 0),
+            Ms(-8,  0, $20, 0),
+            Ms( 0,  0, $21, 0))))
 
-    [] player_frame_2
-        (make_metasprite(0, Ms{}(
-            Ms(-8, -8, $04, 0),
-            Ms( 0, -8, $05, 0),
-            Ms(-8,  0, $14, 0),
-            Ms( 0,  0, $15, 0))))
+    // [] player_frame_2
+    //     (make_metasprite(0, Ms{}(
+    //         Ms(-8, -8, $04, 0),
+    //         Ms( 0, -8, $05, 0),
+    //         Ms(-8,  0, $14, 0),
+    //         Ms( 0,  0, $15, 0))))
 
 // This is the part handling the animation of the player
 // Also this should be modified in the future
 
+// ct CCC/sprites[] player_walk = CCC/sprites[](
+//     @player_frame_0,
+//     @player_frame_1,
+//     @player_frame_2)
+
 ct CCC/sprites[] player_walk = CCC/sprites[](
     @player_frame_0,
-    @player_frame_1,
-    @player_frame_2)
+    @player_frame_1)
+
 
 // Player variables
 // The player is set at the center of the screen for now
@@ -76,7 +81,7 @@ fn update_player_animation()
         player_anim_timer = 0
         player_anim_frame += 1
 
-        if player_anim_frame >= 3
+        if player_anim_frame >= len(player_walk)
             player_anim_frame = 0
 
 // Update player movement and draw the metasprite
@@ -143,6 +148,9 @@ fn update_player() U
         SS(player_y) - camera_y_world + STATUS_HEIGHT + 7,
         player_walk[player_anim_frame],
         player_attribute)
+
+    for U j = 16; j < 30*8; j += 8
+        i = push_oam(i, 248, j, $fa, 3)
 
     return i
 

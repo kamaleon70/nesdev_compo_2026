@@ -34,3 +34,7 @@ The sprite comes from Kenney Assets (https://kenney-assets.itch.io/1-bit-platfor
 ### Added movement of the player sprite and collisions
 
 Added movement, collisions and dead zone, based on the example platformer (https://github.com/pubby/nesfab/tree/master/examples/platformer)
+
+### Added new sprite for the player and hidden last column
+
+Added new sprites for the player and the last column on the right has been hidden to reduce artifacts using some sprites.
